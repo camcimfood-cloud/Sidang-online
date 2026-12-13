@@ -1,0 +1,2018 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SIDANG VERDICT: ALUR LENGKAP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                        serif: ["Cinzel", "serif"],
+                        mono: ["JetBrains Mono", "monospace"],
+                    },
+                    colors: {
+                        gold: {
+                            300: "#fcd34d",
+                            400: "#fbbf24",
+                            500: "#f59e0b",
+                            600: "#d97706",
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #070b14;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #courtCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .glass-panel {
+            background: rgba(9, 14, 26, 0.88);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        @keyframes wavePulse {
+            0%, 100% { height: 5px; }
+            50% { height: 18px; }
+        }
+
+        .wave-bar {
+            animation: wavePulse 0.42s ease-in-out infinite;
+        }
+
+        @keyframes flashImpact {
+            0% { opacity: 0.72; }
+            100% { opacity: 0; }
+        }
+
+        .flash-impact {
+            animation: flashImpact 0.34s ease-out forwards;
+        }
+
+        @keyframes criticalVignette {
+            0%, 100% { box-shadow: inset 0 0 42px rgba(220, 38, 38, 0.25); }
+            50% { box-shadow: inset 0 0 96px rgba(239, 68, 68, 0.62); }
+        }
+
+        .critical-vignette {
+            animation: criticalVignette 0.85s ease-in-out infinite;
+        }
+
+        @keyframes stampPop {
+            0% { transform: scale(0.75) rotate(-3deg); opacity: 0; }
+            50% { transform: scale(1.06) rotate(1.5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .stamp-pop {
+            animation: stampPop 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans w-screen h-screen overflow-hidden flex flex-col bg-slate-950">
+
+    <!-- ========================================================= -->
+    <!-- TOP BAR: PERAN, KASUS, KILAT, BERKAS, SUARA & METER       -->
+    <!-- ========================================================= -->
+    <header class="h-12 shrink-0 px-2.5 bg-slate-950/95 border-b border-amber-500/30 flex items-center justify-between gap-2 z-30">
+        <!-- Pemilihan Peran -->
+        <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="roleJudgeBtn" data-role="judge" class="role-btn px-2 py-1 rounded-lg border border-slate-800 bg-slate-900 hover:border-amber-400 text-[11px] font-extrabold text-amber-300 transition cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-landmark-dome"></i>
+                <span class="hidden sm:inline">Hakim Ketua</span>
+            </button>
+            <button type="button" id="roleProsecutorBtn" data-role="prosecutor" class="role-btn px-2 py-1 rounded-lg border border-slate-800 bg-slate-900 hover:border-red-400 text-[11px] font-extrabold text-red-300 transition cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-gavel"></i>
+                <span class="hidden sm:inline">JPU</span>
+            </button>
+            <button type="button" id="roleDefenseBtn" data-role="defense" class="role-btn px-2 py-1 rounded-lg border-2 border-gold-400 bg-slate-800 text-[11px] font-extrabold text-sky-300 transition cursor-pointer flex items-center gap-1">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <span class="hidden sm:inline">Advokat</span>
+            </button>
+        </div>
+
+        <!-- Selector Kasus + Buat Kasus Kilat + Panel Berkas -->
+        <div class="flex items-center gap-1.5 min-w-0 flex-1 max-w-lg">
+            <select id="caseSelector" class="w-full min-w-0 rounded-lg bg-slate-900 border border-slate-700 focus:border-gold-400 focus:outline-none px-2 py-1 text-[11px] font-bold text-white cursor-pointer truncate">
+                <!-- Diisi JS -->
+            </select>
+            <button type="button" id="openQuickCaseBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-extrabold transition cursor-pointer shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-bolt"></i>
+                <span class="hidden md:inline">Buat Kasus Kilat</span>
+            </button>
+            <button type="button" id="toggleDossierBtn" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 text-[11px] font-extrabold transition cursor-pointer shrink-0 flex items-center gap-1">
+                <i class="fa-solid fa-folder-open"></i>
+                <span class="hidden sm:inline">Berkas</span>
+            </button>
+            <button type="button" id="resetMatchBtn" title="Mulai Ulang" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[11px] font-bold transition cursor-pointer shrink-0">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+        </div>
+
+        <!-- Meter + Suara Multi-Persona + Audio Palu -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Keyakinan Hakim -->
+            <div class="hidden xl:flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-2 py-1">
+                <span class="text-[10px] font-mono text-amber-300 font-bold">HAKIM</span>
+                <div class="w-14 h-2 rounded-full bg-slate-950 overflow-hidden">
+                    <div id="judgeFaithBar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 55%"></div>
+                </div>
+                <span id="judgeFaithVal" class="text-[10px] font-mono font-extrabold text-white">55%</span>
+            </div>
+
+            <!-- Kredibilitas & Fokus -->
+            <div class="hidden lg:flex items-center gap-2 rounded-lg bg-slate-900 border border-slate-800 px-2 py-1 font-mono text-[10px]">
+                <span class="text-emerald-300 font-extrabold">KRED <span id="credVal">80%</span></span>
+                <span class="text-cyan-300 font-extrabold">FOK <span id="focusVal">100%</span></span>
+            </div>
+
+            <!-- Kontrol Suara Multi-Persona -->
+            <div class="flex items-center gap-1 rounded-lg bg-slate-900 border border-cyan-500/35 px-1.5 py-0.5 font-mono text-[10px]">
+                <button type="button" id="toggleVoiceBtn" title="Audio ON/OFF" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-extrabold cursor-pointer flex items-center gap-1">
+                    <i id="voiceIcon" class="fa-solid fa-volume-high text-cyan-300"></i>
+                    <span id="voiceLabel">ON</span>
+                </button>
+                <button type="button" data-test-persona="judge" title="Uji Suara Hakim" class="test-persona-btn px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/35 font-extrabold cursor-pointer">
+                    HAKIM
+                </button>
+                <button type="button" data-test-persona="prosecutor" title="Uji Suara JPU" class="test-persona-btn px-1.5 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 text-red-200 border border-red-400/35 font-extrabold cursor-pointer">
+                    JPU
+                </button>
+                <button type="button" data-test-persona="defense" title="Uji Suara Advokat" class="test-persona-btn px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/35 font-extrabold cursor-pointer">
+                    ADVOKAT
+                </button>
+                <button type="button" id="replayVoiceBtn" title="Ulangi Suara" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button type="button" id="stopVoiceBtn" title="Stop Suara" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 cursor-pointer">
+                    <i class="fa-solid fa-stop"></i>
+                </button>
+            </div>
+
+            <button type="button" id="toggleFxBtn" title="Efek Palu & Suara" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs cursor-pointer">
+                <i id="fxIcon" class="fa-solid fa-bell text-amber-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- STRIP PELACAK ALUR PERSIDANGAN 6 BABAK                     -->
+    <!-- ========================================================= -->
+    <nav id="stageStepper" class="h-10 shrink-0 px-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-1 overflow-x-auto z-20">
+        <!-- Diisi JS (Babak 1 s/d Babak 6) -->
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- AREA UTAMA PENUH LAYAR (100vw x 100vh, overflow: hidden)  -->
+    <!-- ========================================================= -->
+    <main class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-2 p-2 overflow-hidden relative">
+
+        <!-- KIRI (8 cols): PANGGUNG VISUAL RUANG SIDANG (#courtCanvas) -->
+        <div class="lg:col-span-8 h-full min-h-0 relative rounded-2xl border border-amber-500/30 overflow-hidden flex flex-col bg-slate-950">
+            <!-- Strip Status Babak, Pembicara & Waktu -->
+            <div class="h-8 shrink-0 px-3 bg-slate-950/90 border-b border-slate-800/90 flex items-center justify-between text-[11px] font-mono">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="stageHudTitle" class="font-extrabold text-amber-300 truncate">BABAK 1/6: PEMBUKAAN SIDANG & IDENTITAS</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="speakerHudTag" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-bold text-[10px]">
+                        MAJELIS HAKIM
+                    </span>
+                    <div id="voiceWaveHud" class="hidden items-center gap-1 h-4 px-2 rounded bg-cyan-500/20 border border-cyan-400/35">
+                        <span class="wave-bar w-1 rounded-full bg-cyan-300" style="animation-delay:0s"></span>
+                        <span class="wave-bar w-1 rounded-full bg-amber-300" style="animation-delay:0.1s"></span>
+                        <span class="wave-bar w-1 rounded-full bg-cyan-300" style="animation-delay:0.2s"></span>
+                        <div class="w-9 h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                            <div id="voiceLevelFill" class="h-full bg-gradient-to-r from-cyan-400 to-amber-300 transition-all duration-75" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <span id="turnClockHud" class="text-gold-400 font-extrabold">G1 • 02:00 • 0 PTS</span>
+                </div>
+            </div>
+
+            <!-- Canvas Ruang Sidang Pengadilan Negeri -->
+            <div class="flex-1 min-h-0 w-full relative">
+                <canvas id="courtCanvas"></canvas>
+
+                <!-- Flash & Vignette Kritis -->
+                <div id="flashLayer" class="hidden pointer-events-none absolute inset-0 z-10 bg-amber-300/35"></div>
+                <div id="criticalVignette" class="hidden pointer-events-none fixed inset-0 z-10 critical-vignette border-4 border-rose-500/60"></div>
+
+                <!-- Cap Dampak Sanggahan / Babak -->
+                <div id="stampOverlay" class="hidden pointer-events-none absolute inset-0 z-20 bg-slate-950/55 flex flex-col items-center justify-center">
+                    <div id="stampTitle" class="stamp-pop px-6 py-2.5 rounded-2xl bg-gradient-to-r from-red-600 via-amber-500 to-red-600 border-2 border-gold-300 text-slate-950 font-serif font-black text-xl sm:text-2xl shadow-2xl">
+                        SANGGAHAN TEPAT!
+                    </div>
+                    <div id="stampMeta" class="mt-2 px-3 py-0.5 rounded-full bg-slate-950/90 text-amber-200 font-mono text-xs font-extrabold border border-amber-400/40">
+                        +150 PTS • KRED 85%
+                    </div>
+                </div>
+
+                <!-- Panel Berkas Perkara Bisa Buka-Tutup -->
+                <aside id="dossierDrawer" style="display: none;" class="absolute top-2 right-2 bottom-2 w-72 sm:w-80 z-25 rounded-2xl glass-panel border-amber-400/45 p-3 flex flex-col justify-between gap-2 overflow-y-auto shadow-2xl">
+                    <div class="space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="font-serif font-black text-gold-400 text-xs flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-contract"></i> BERKAS PERKARA
+                            </span>
+                            <button type="button" id="closeDossierBtn" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-1">
+                            <div class="text-[10px] font-mono font-extrabold text-amber-300 uppercase">POKOK & PASAL</div>
+                            <div id="dossierCaseTitle" class="font-extrabold text-white text-xs"></div>
+                            <div id="dossierPartyLaw" class="text-[11px] text-cyan-300 font-semibold"></div>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-1">
+                            <div class="text-[10px] font-mono font-extrabold text-emerald-300 uppercase">KRONOLOGI RINGKAS</div>
+                            <p id="dossierChronology" class="text-[11px] text-slate-300 leading-relaxed"></p>
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 space-y-1">
+                            <div class="text-[10px] font-mono font-extrabold text-rose-300 uppercase">BARANG BUKTI & SAKSI</div>
+                            <p id="dossierEvidence" class="text-[11px] text-slate-300 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <button type="button" id="dossierCloseBottomBtn" class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">
+                        Tutup Berkas
+                    </button>
+                </aside>
+            </div>
+
+            <!-- Strip Palu (1x, 2x, 3x) + Interupsi + Lanjut Babak / Putusan -->
+            <div class="h-11 shrink-0 px-2.5 bg-slate-950/95 border-t border-slate-800 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1">
+                    <button type="button" data-gavel="1" class="gavel-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-[11px] font-extrabold cursor-pointer">
+                        <i class="fa-solid fa-gavel mr-1"></i>1x
+                    </button>
+                    <button type="button" data-gavel="2" class="gavel-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-[11px] font-extrabold cursor-pointer">
+                        2x
+                    </button>
+                    <button type="button" data-gavel="3" class="gavel-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-[11px] font-extrabold cursor-pointer">
+                        3x
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="objectionActionBtn" class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-black cursor-pointer flex items-center gap-1 shadow">
+                        <i class="fa-solid fa-hand"></i>
+                        <span>KEBERATAN!</span>
+                    </button>
+                    <button type="button" id="nextStageBtn" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold cursor-pointer flex items-center gap-1">
+                        <span id="nextStageLabel">Lanjut Babak</span>
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KANAN (4 cols): PERNYATAAN BABAK + 4 KARTU SANGGAHAN + VOICE NOTE -->
+        <div class="lg:col-span-4 h-full min-h-0 flex flex-col gap-2 overflow-hidden">
+
+            <!-- Pernyataan Aktif Sesuai Babak -->
+            <div class="shrink-0 rounded-2xl glass-panel border-amber-500/35 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="quoteBadge" class="px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-400/35 font-mono text-[10px] font-black uppercase">
+                        MAJELIS HAKIM
+                    </span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="speakCurrentBtn" title="Putar Suara Pernyataan" class="px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 font-mono text-[10px] font-extrabold cursor-pointer">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button type="button" id="cycleDalilBtn" title="Ganti Pernyataan Babak" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-300 font-mono text-[10px] font-extrabold cursor-pointer">
+                            <i class="fa-solid fa-shuffle mr-1"></i>Poin
+                        </button>
+                    </div>
+                </div>
+                <div id="activeQuoteBox" class="text-xs sm:text-sm font-bold text-white leading-snug bg-slate-950/85 border border-slate-800 rounded-xl p-2.5">
+                    "Sidang dibuka dan dinyatakan terbuka untuk umum. Silakan verifikasi identitas dan pokok perkara."
+                </div>
+            </div>
+
+            <!-- 4 Kartu Sanggahan / Tindakan Cepat Sesuai Babak & Peran -->
+            <div class="flex-1 min-h-0 rounded-2xl glass-panel p-2.5 flex flex-col justify-between gap-1.5 overflow-hidden">
+                <div class="flex items-center justify-between px-0.5">
+                    <span id="cardsHeaderTitle" class="text-[11px] font-black uppercase tracking-wider text-gold-400 flex items-center gap-1">
+                        <i class="fa-solid fa-bolt"></i> 4 Kartu Tindakan Babak 1
+                    </span>
+                    <span class="text-[10px] font-mono font-bold text-emerald-300">KLIK INSTAN</span>
+                </div>
+                <div id="stageCardsBox" class="flex-1 min-h-0 grid grid-cols-1 gap-1.5">
+                    <!-- Diisi JS (4 kartu) -->
+                </div>
+            </div>
+
+            <!-- Voice Note (Web Speech API id-ID + Timer) + Kirim Sanggahan -->
+            <div class="shrink-0 rounded-2xl glass-panel p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/90 border border-slate-800 px-2.5 py-1.5">
+                    <button type="button" id="voiceNoteBtn" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-xs cursor-pointer flex items-center gap-1.5 shadow">
+                        <i id="vnMicIcon" class="fa-solid fa-microphone"></i>
+                        <span id="vnBtnLabel">Voice Note</span>
+                    </button>
+
+                    <div id="vnWaveBox" class="hidden items-center gap-1 h-5">
+                        <span class="wave-bar w-1 rounded-full bg-rose-400" style="animation-delay:0s"></span>
+                        <span class="wave-bar w-1 rounded-full bg-amber-400" style="animation-delay:0.1s"></span>
+                        <span class="wave-bar w-1 rounded-full bg-rose-400" style="animation-delay:0.2s"></span>
+                        <span class="wave-bar w-1 rounded-full bg-amber-400" style="animation-delay:0.3s"></span>
+                    </div>
+
+                    <span id="vnTimerTxt" class="font-mono text-xs font-extrabold text-amber-300">00:00</span>
+                </div>
+
+                <form id="quickNoteForm" class="flex items-center gap-1.5">
+                    <input
+                        type="text"
+                        id="quickNoteInput"
+                        placeholder="Ketik argumen atau sanggahan..."
+                        class="flex-1 min-w-0 rounded-xl bg-slate-950 border border-slate-700 focus:border-gold-400 focus:outline-none px-3 py-1.5 text-xs text-white placeholder:text-slate-500"
+                    />
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 font-black text-xs cursor-pointer shrink-0">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL BUAT KASUS KILAT (DENGAN TOMBOL ISI KILAT)           -->
+    <!-- ========================================================= -->
+    <div id="quickCaseModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 items-center justify-center p-3">
+        <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-amber-500/40 shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <span class="font-serif text-sm font-extrabold text-gold-400">Buat Kasus Kilat</span>
+                <button type="button" id="closeQuickCaseBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <input id="qcIdeaInput" type="text" placeholder="Ide kasus singkat..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                    <button type="button" id="fillFlashBtn" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold cursor-pointer shrink-0 flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Isi Kilat</span>
+                    </button>
+                </div>
+
+                <input id="qcTitleInput" type="text" placeholder="Judul Perkara *" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="qcPartyInput" type="text" placeholder="Pihak / Terdakwa *" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                    <input id="qcLawInput" type="text" placeholder="Dasar Hukum / Pasal" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                </div>
+                <input id="qcEvidenceInput" type="text" placeholder="Barang Bukti Utama" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+                <input id="qcChronologyInput" type="text" placeholder="Kronologi Ringkas Perkara" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+            </div>
+
+            <div class="px-4 py-3 bg-slate-950 border-t border-slate-800 flex justify-end gap-2">
+                <button type="button" id="cancelQuickCaseBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="saveQuickCaseBtn" class="px-4 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-slate-950 text-xs font-black cursor-pointer">
+                    Aktifkan Kasus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LAYAR AKHIR: MENANG ATAU KALAH / TERELIMINASI              -->
+    <!-- ========================================================= -->
+    <div id="endScreenModal" style="display: none;" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl glass-panel border-amber-400/40 p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1">
+                <span id="endBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                    <i class="fa-solid fa-scale-balanced"></i> PUTUSAN MAJELIS HAKIM
+                </span>
+                <h2 id="endHeading" class="font-display text-2xl sm:text-3xl font-black text-white tracking-wide">
+                    MENANG
+                </h2>
+                <p id="endReason" class="text-xs sm:text-sm font-semibold text-slate-300">
+                    Argumen dan bukti meyakinkan Majelis Hakim.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 font-mono">
+                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 text-center">
+                    <div class="text-[10px] text-slate-400">SKOR AKHIR</div>
+                    <div id="endScoreVal" class="text-base sm:text-lg font-extrabold text-gold-400 mt-0.5">0</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 text-center">
+                    <div class="text-[10px] text-slate-400">AKURASI</div>
+                    <div id="endAccuracyVal" class="text-base sm:text-lg font-extrabold text-cyan-300 mt-0.5">0%</div>
+                </div>
+                <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3 text-center">
+                    <div class="text-[10px] text-slate-400">KREDIBILITAS</div>
+                    <div id="endCredVal" class="text-base sm:text-lg font-extrabold text-emerald-300 mt-0.5">80%</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
+                <button type="button" id="playAgainBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-400 hover:to-amber-500 text-slate-950 font-black text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Main Lagi</span>
+                </button>
+                <button type="button" id="changeRoleCaseBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-extrabold text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Ganti Peran & Kasus</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mini Toast -->
+    <div id="toastBanner" class="hidden pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-gold-400/50 text-amber-200 font-mono text-xs font-extrabold shadow-xl"></div>
+
+    <script>
+        // =========================================================
+        // 1. DEFINISI 6 BABAK PERSIDANGAN & SKENARIO KASUS
+        // =========================================================
+        const TRIAL_STAGES = [
+            { num: 1, short: "B1 • Pembukaan", title: "BABAK 1/6: PEMBUKAAN SIDANG & IDENTITAS", speaker: "judge", badge: "MAJELIS HAKIM" },
+            { num: 2, short: "B2 • Dakwaan", title: "BABAK 2/6: PEMBACAAN DAKWAAN / GUGATAN", speaker: "prosecutor", badge: "JAKSA PENUNTUT UMUM" },
+            { num: 3, short: "B3 • Eksepsi", title: "BABAK 3/6: EKSEPSI / BANTAHAN AWAL", speaker: "defense", badge: "PENASIHAT HUKUM" },
+            { num: 4, short: "B4 • Bukti & Saksi", title: "BABAK 4/6: PEMERIKSAAN SAKSI & BARANG BUKTI", speaker: "witness", badge: "SAKSI & BUKTI" },
+            { num: 5, short: "B5 • Tuntutan / Pledoi", title: "BABAK 5/6: TUNTUTAN / REPLIK-DUPLIK & PLEDOI", speaker: "prosecutor", badge: "KESIMPULAN AKHIR" },
+            { num: 6, short: "B6 • Putusan", title: "BABAK 6/6: MUSYAWARAH & PUTUSAN MAJELIS HAKIM", speaker: "judge", badge: "MAJELIS HAKIM" }
+        ];
+
+        const INITIAL_SECONDS = 120;
+
+        const DEFAULT_CASES = [
+            {
+                id: "korupsi-dana-proyek",
+                title: "Korupsi Dana Proyek Publik",
+                court: "PENGADILAN NEGERI — RUANG SIDANG UTAMA",
+                law: "UU Tipikor & Dokumen Pencairan Anggaran",
+                party: "PT Cahaya Konstruksi",
+                witness: "Ir. Bambang Suryo",
+                evCode: "BUKTI P-1",
+                evTitle: "Laporan Progres & Rekening",
+                evBars: [0.92, 0.34, 0.81, 0.28],
+                chronology: "Anggaran rehabilitasi infrastruktur senilai Rp4,2 miliar dicairkan bertahap, namun audit lapangan menemukan deviasi fisik signifikan.",
+                evidenceSummary: "Bukti P-1 (Rekening & BAST), Keterangan Saksi Ahli Ir. Bambang Suryo, dan Berita Acara Pemeriksaan Lapangan.",
+                stageLines: {
+                    1: [
+                        "Sidang perkara Korupsi Dana Proyek Publik dibuka dan dinyatakan terbuka untuk umum. Silakan verifikasi identitas pihak.",
+                        "Majelis Hakim memeriksa kelengkapan surat kuasa, identitas terdakwa, dan pokok perkara sebelum dakwaan dibacakan."
+                    ],
+                    2: [
+                        "Penuntut Umum mendakwa pencairan dana proyek Rp4,2 miliar tidak sepadan dengan capaian fisik di lapangan!",
+                        "Berdasarkan alat bukti awal, perbuatan dinilai memenuhi unsur penyalahgunaan kewenangan dan kerugian keuangan negara."
+                    ],
+                    3: [
+                        "Penasihat Hukum mengajukan eksepsi dan bantahan awal bahwa pencairan termin mengacu pada dokumen administratif yang berlaku.",
+                        "Pembelaan menilai uraian dakwaan perlu diuji ketepatannya terhadap kontrak dan mekanisme pengawasan teknis."
+                    ],
+                    4: [
+                        "Saksi Ahli menerangkan hasil inspeksi fisik di lokasi proyek baru mencapai 34 persen saat termin cair.",
+                        "Pemeriksaan Bukti P-1 memperlihatkan alur transfer dana dan catatan waktu pelaksanaan pekerjaan."
+                    ],
+                    5: [
+                        "Penuntut Umum menyampaikan tuntutan berdasarkan pembuktian, sedangkan Penasihat Hukum membacakan pledoi pembelaan!",
+                        "Masing-masing pihak merangkum fakta persidangan, bukti surat, serta keterangan saksi sebagai kesimpulan akhir."
+                    ],
+                    6: [
+                        "Majelis Hakim bermusyawarah menilai keyakinan hukum, alat bukti, serta kredibilitas pembuktian di persidangan.",
+                        "Dengan memohon petunjuk hukum dan keadilan, Majelis Hakim menetapkan putusan akhir perkara ini."
+                    ]
+                }
+            },
+            {
+                id: "sengketa-kontrak-wanprestasi",
+                title: "Sengketa Kontrak & Wanprestasi",
+                court: "PENGADILAN NEGERI — RUANG SIDANG PERDATA",
+                law: "Pasal 1238 & Pasal 1243 KUHPerdata",
+                party: "CV Metro Logistik",
+                witness: "Hendra Wijaya",
+                evCode: "BUKTI P-2",
+                evTitle: "Kontrak & Somasi Resmi",
+                evBars: [0.76, 0.65, 0.44, 0.85],
+                chronology: "Perjanjian penyediaan dan integrasi sistem logistik melewati tenggat waktu penyerahan setelah somasi pertama dan kedua dilayangkan.",
+                evidenceSummary: "Bukti P-2 (Kontrak Kerja, Somasi & Log Serah Terima) serta keterangan Saksi Proyek Hendra Wijaya.",
+                stageLines: {
+                    1: [
+                        "Sidang perdata Sengketa Kontrak dan Wanprestasi dibuka. Majelis Hakim memeriksa identitas para pihak dan pokok gugatan.",
+                        "Upaya klarifikasi awal dan pemeriksaan identitas pokok perkara dicatat ke dalam berita acara persidangan."
+                    ],
+                    2: [
+                        "Penggugat menyatakan tergugat lalai menyerahkan sistem tepat waktu meski somasi tertulis telah disampaikan!",
+                        "Gugatan menuntut pemenuhan prestasi serta ganti rugi atas keterlambatan pelaksanaan kontrak."
+                    ],
+                    3: [
+                        "Tergugat menyampaikan bantahan awal bahwa perubahan spesifikasi teknis dari pihak pemesan mengubah jadwal kerja.",
+                        "Pembelaan menegaskan keterlambatan bukan wanprestasi sepihak tanpa keterkaitan perubahan ruang lingkup."
+                    ],
+                    4: [
+                        "Saksi Proyek menerangkan adanya revisi integrasi data selama masa uji coba sistem di lapangan.",
+                        "Bukti P-2 diperiksa untuk mencocokkan tanggal somasi, adendum kontrak, dan catatan uji fungsi."
+                    ],
+                    5: [
+                        "Replik dan Duplik serta kesimpulan akhir disampaikan untuk menegaskan posisi hukum masing-masing pihak.",
+                        "Para pihak menguraikan penilaian atas bukti surat dan keterangan saksi yang telah terungkap di sidang."
+                    ],
+                    6: [
+                        "Majelis Hakim bermusyawarah menimbang seluruh bukti perdata dan hubungan kontraktual para pihak.",
+                        "Majelis Hakim menyusun pertimbangan hukum dan menjatuhkan putusan atas gugatan wanprestasi ini."
+                    ]
+                }
+            },
+            {
+                id: "tindak-pidana-siber-data",
+                title: "Tindak Pidana Siber & Kebocoran Data",
+                court: "PENGADILAN NEGERI — RUANG SIDANG KHUSUS",
+                law: "Pasal 30 & Pasal 32 UU ITE",
+                party: "Raka Pradana",
+                witness: "Rina Kartika",
+                evCode: "BUKTI P-3",
+                evTitle: "Log Akses & Forensik",
+                evBars: [0.89, 0.58, 0.73, 0.49],
+                chronology: "Terdeteksi pengunduhan arsip data pelanggan di luar jam pemeliharaan resmi dengan jejak token akses dan alamat IP tertentu.",
+                evidenceSummary: "Bukti P-3 (Log Akses Server, Token & Laporan Forensik Digital) serta keterangan Saksi Rina Kartika.",
+                stageLines: {
+                    1: [
+                        "Sidang Tindak Pidana Siber dan Kebocoran Data dibuka. Majelis Hakim memverifikasi identitas dan pokok perkara.",
+                        "Seluruh pihak dipersilakan mengikuti tata tertib persidangan sebelum pembacaan dakwaan dimulai."
+                    ],
+                    2: [
+                        "Penuntut Umum menguraikan dakwaan akses dan pemindahan data elektronik tanpa hak di luar jadwal resmi!",
+                        "Dakwaan merujuk pada jejak log sistem dan pengamanan data elektronik yang dipersoalkan."
+                    ],
+                    3: [
+                        "Penasihat Hukum mengajukan bantahan awal bahwa celah keamanan sistem dan tata kelola kredensial turut memengaruhi akses.",
+                        "Pembelaan meminta kejelasan pembuktian forensik atas keaslian dan integritas log sistem."
+                    ],
+                    4: [
+                        "Saksi Forensik Digital menerangkan hasil analisis log akses, timestamp sesi, dan jalur koneksi jaringan.",
+                        "Bukti P-3 ditelaah bersama di hadapan Majelis Hakim untuk menguji keterkaitan bukti digital."
+                    ],
+                    5: [
+                        "Tuntutan dan Pledoi disampaikan untuk menilai pembuktian unsur pidana siber dan argumentasi pembelaan.",
+                        "Masing-masing pihak menegaskan kesimpulan hukum atas fakta dan barang bukti elektronik."
+                    ],
+                    6: [
+                        "Majelis Hakim bermusyawarah menilai keyakinan berdasarkan bukti forensik dan fakta persidangan.",
+                        "Majelis Hakim membacakan putusan akhir perkara Tindak Pidana Siber dan Kebocoran Data."
+                    ]
+                }
+            }
+        ];
+
+        // =========================================================
+        // 2. MESIN AUDIO PALU & SUARA MULTI-PERSONA (CourtVoices)
+        // =========================================================
+        const CourtFX = {
+            ctx: null,
+            muted: false,
+
+            ensure() {
+                if (this.muted) return null;
+                try {
+                    if (!this.ctx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) this.ctx = new AC();
+                    }
+                    if (this.ctx && this.ctx.state === "suspended") {
+                        this.ctx.resume().catch(() => {});
+                    }
+                } catch (_) {}
+                return this.ctx;
+            },
+
+            gavel(times = 1) {
+                if (this.muted) return;
+                const ctx = this.ensure();
+                if (!ctx) return;
+
+                for (let i = 0; i < times; i++) {
+                    const t0 = ctx.currentTime + i * 0.23;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(175, t0);
+                    osc.frequency.exponentialRampToValueAtTime(46, t0 + 0.14);
+
+                    gain.gain.setValueAtTime(0.48, t0);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.17);
+                }
+            },
+
+            strike(ok = true) {
+                if (this.muted) return;
+                const ctx = this.ensure();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = ok ? "triangle" : "sawtooth";
+                osc.frequency.setValueAtTime(ok ? 290 : 185, now);
+                osc.frequency.exponentialRampToValueAtTime(ok ? 560 : 88, now + 0.11);
+                gain.gain.setValueAtTime(0.13, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            },
+
+            verdict(isWin) {
+                if (this.muted) return;
+                const ctx = this.ensure();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const notes = isWin ? [392, 493.88, 587.33, 783.99] : [311.13, 277.18, 220, 146.83];
+                notes.forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = isWin ? "triangle" : "sawtooth";
+                    osc.frequency.setValueAtTime(f, now + idx * 0.13);
+                    gain.gain.setValueAtTime(0.11, now + idx * 0.13);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.24);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.13);
+                    osc.stop(now + idx * 0.13 + 0.25);
+                });
+            },
+
+            cadence(persona, text) {
+                if (this.muted) return;
+                const ctx = this.ensure();
+                if (!ctx) return;
+                const prof = CourtVoices.profiles[persona] || CourtVoices.profiles.prosecutor;
+                const count = Math.max(4, Math.min(9, (text || "").trim().split(/\s+/).length + 2));
+
+                for (let i = 0; i < count; i++) {
+                    const t0 = ctx.currentTime + i * prof.step;
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+
+                    osc.type = prof.wave;
+                    osc.frequency.setValueAtTime(Math.max(70, prof.baseHz + Math.sin(i * 0.8) * prof.inflect), t0);
+
+                    filter.type = "bandpass";
+                    filter.frequency.setValueAtTime(prof.formantHz, t0);
+                    filter.Q.setValueAtTime(1.4, t0);
+
+                    gain.gain.setValueAtTime(0.001, t0);
+                    gain.gain.linearRampToValueAtTime(prof.gain, t0 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t0 + prof.step * 0.9);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + prof.step);
+                }
+            }
+        };
+
+        const CourtVoices = {
+            enabled: true,
+            speaking: false,
+            lastPersona: "judge",
+            lastText: "",
+            _watchdog: null,
+            _meterTimer: null,
+
+            profiles: {
+                judge: {
+                    label: "HAKIM",
+                    rate: 0.9,
+                    pitch: 0.74,
+                    volume: 1.0,
+                    baseHz: 112,
+                    formantHz: 660,
+                    inflect: 11,
+                    step: 0.17,
+                    gain: 0.11,
+                    wave: "triangle"
+                },
+                prosecutor: {
+                    label: "JPU",
+                    rate: 1.15,
+                    pitch: 0.98,
+                    volume: 1.0,
+                    baseHz: 156,
+                    formantHz: 1060,
+                    inflect: 22,
+                    step: 0.115,
+                    gain: 0.10,
+                    wave: "sawtooth"
+                },
+                defense: {
+                    label: "ADVOKAT",
+                    rate: 1.02,
+                    pitch: 1.08,
+                    volume: 0.96,
+                    baseHz: 144,
+                    formantHz: 900,
+                    inflect: 17,
+                    step: 0.135,
+                    gain: 0.095,
+                    wave: "triangle"
+                },
+                witness: {
+                    label: "SAKSI",
+                    rate: 1.1,
+                    pitch: 1.24,
+                    volume: 0.92,
+                    baseHz: 194,
+                    formantHz: 1260,
+                    inflect: 26,
+                    step: 0.125,
+                    gain: 0.085,
+                    wave: "sine"
+                }
+            },
+
+            normalize(p) {
+                return ["judge", "prosecutor", "defense", "witness"].includes(p) ? p : "judge";
+            },
+
+            pickVoice(persona) {
+                if (!("speechSynthesis" in window)) return null;
+                try {
+                    const voices = window.speechSynthesis.getVoices() || [];
+                    if (!voices.length) return null;
+                    const idList = voices.filter((v) => /id[-_]?ID|^id\b/i.test(v.lang));
+                    const pool = idList.length ? idList : voices;
+                    if (persona === "judge") return pool[0];
+                    if (persona === "prosecutor") return pool[pool.length - 1] || pool[0];
+                    if (persona === "defense") return pool[Math.floor(pool.length / 2)] || pool[0];
+                    return pool[1] || pool[0];
+                } catch (_) {
+                    return null;
+                }
+            },
+
+            setUI(active, persona) {
+                this.speaking = active;
+                const wave = document.getElementById("voiceWaveHud");
+                const fill = document.getElementById("voiceLevelFill");
+                if (wave) {
+                    wave.classList.toggle("hidden", !active);
+                    wave.classList.toggle("flex", active);
+                }
+                clearInterval(this._meterTimer);
+                this._meterTimer = null;
+                if (active && fill) {
+                    this._meterTimer = setInterval(() => {
+                        fill.style.width = `${Math.floor(30 + Math.random() * 70)}%`;
+                    }, 90);
+                } else if (fill) {
+                    fill.style.width = "15%";
+                }
+                if (active && persona) {
+                    state.spotlight = persona;
+                }
+            },
+
+            stop() {
+                clearTimeout(this._watchdog);
+                this._watchdog = null;
+                if ("speechSynthesis" in window) {
+                    try { window.speechSynthesis.cancel(); } catch (_) {}
+                }
+                this.setUI(false, this.lastPersona);
+            },
+
+            speak(text, personaRaw = "judge", force = false) {
+                const persona = this.normalize(personaRaw);
+                const clean = String(text || "").replace(/^["“]|["”]$/g, "").trim();
+                if (!clean) return;
+
+                this.lastPersona = persona;
+                this.lastText = clean;
+
+                // Selalu reset antrean suara & timer sebelum memutar suara baru
+                this.stop();
+
+                if (!this.enabled && !force) return;
+
+                CourtFX.ensure();
+                const prof = this.profiles[persona] || this.profiles.judge;
+                const safeMs = Math.max(950, Math.min(3600, clean.length * 46));
+
+                this.setUI(true, persona);
+                CourtFX.cadence(persona, clean);
+
+                if ("speechSynthesis" in window) {
+                    try {
+                        const utter = new SpeechSynthesisUtterance(clean);
+                        const v = this.pickVoice(persona);
+                        if (v) utter.voice = v;
+                        utter.lang = v ? v.lang : "id-ID";
+                        utter.rate = prof.rate;
+                        utter.pitch = prof.pitch;
+                        utter.volume = CourtFX.muted ? 0 : prof.volume;
+
+                        utter.onend = () => {
+                            clearTimeout(this._watchdog);
+                            this.setUI(false, persona);
+                        };
+                        utter.onerror = () => {
+                            clearTimeout(this._watchdog);
+                            this.setUI(false, persona);
+                        };
+
+                        window.speechSynthesis.speak(utter);
+                    } catch (_) {}
+                }
+
+                this._watchdog = setTimeout(() => {
+                    this.setUI(false, persona);
+                }, safeMs);
+            },
+
+            test(personaRaw) {
+                const persona = this.normalize(personaRaw);
+                const samples = {
+                    judge: "Sidang dibuka dan dinyatakan terbuka untuk umum. Harap seluruh pihak menjaga ketertiban.",
+                    prosecutor: "Jaksa Penuntut Umum menyampaikan dakwaan serta tuntutan berdasarkan alat bukti di persidangan!",
+                    defense: "Penasihat Hukum menyampaikan eksepsi, bantahan, dan pledoi pembelaan di hadapan Majelis Hakim.",
+                    witness: "Saksi menerangkan fakta dan bukti yang diketahui secara langsung di persidangan."
+                };
+                if (persona === "judge") knockGavel(1);
+                this.speak(samples[persona], persona, true);
+                showToast(`SUARA ${this.profiles[persona].label}`);
+            },
+
+            replay() {
+                if (this.lastText) {
+                    this.speak(this.lastText, this.lastPersona, true);
+                }
+            }
+        };
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.onvoiceschanged = () => CourtVoices.pickVoice(CourtVoices.lastPersona);
+        }
+
+        // =========================================================
+        // 3. STATE GAME 6 BABAK & UTILITAS
+        // =========================================================
+        const state = {
+            role: "defense", // "judge" | "prosecutor" | "defense"
+            cases: [...DEFAULT_CASES],
+            caseId: DEFAULT_CASES[0].id,
+            stageIdx: 0, // 0..5 -> Babak 1..6
+            lineIdx: 0,
+            turn: 1,
+            timeLeft: INITIAL_SECONDS,
+            judgeFaith: 55,
+            credibility: 80,
+            focus: 100,
+            score: 0,
+            combo: 1,
+            attempts: 0,
+            accurateHits: 0,
+            spotlight: "judge",
+            gavelSwing: 0,
+            shake: 0,
+            ended: false,
+            recording: false,
+            recSec: 0,
+            recTimer: null,
+            recognition: null,
+            voiceBuffer: ""
+        };
+
+        function clamp(v, min, max) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function fmtClock(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        }
+
+        function getActiveCase() {
+            return state.cases.find((c) => c.id === state.caseId) || state.cases[0];
+        }
+
+        function getCurrentStage() {
+            return TRIAL_STAGES[state.stageIdx] || TRIAL_STAGES[0];
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastBanner");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add("hidden"), 1400);
+        }
+
+        function triggerFlash() {
+            const el = document.getElementById("flashLayer");
+            if (!el) return;
+            el.classList.remove("hidden", "flash-impact");
+            void el.offsetWidth;
+            el.classList.add("flash-impact");
+            clearTimeout(triggerFlash._t);
+            triggerFlash._t = setTimeout(() => el.classList.add("hidden"), 350);
+        }
+
+        function triggerStamp(title, meta) {
+            const ov = document.getElementById("stampOverlay");
+            document.getElementById("stampTitle").textContent = title;
+            document.getElementById("stampMeta").textContent = meta;
+            ov.classList.remove("hidden");
+            ov.classList.add("flex");
+            clearTimeout(triggerStamp._t);
+            triggerStamp._t = setTimeout(() => {
+                ov.classList.add("hidden");
+                ov.classList.remove("flex");
+            }, 900);
+        }
+
+        function knockGavel(times = 1) {
+            state.gavelSwing = 1.0;
+            state.shake = Math.min(9, state.shake + 2.8 * times);
+            CourtFX.gavel(times);
+        }
+
+        // =========================================================
+        // 4. VISUAL RUANG SIDANG PENGADILAN NEGERI (#courtCanvas)
+        // =========================================================
+        const courtCanvas = document.getElementById("courtCanvas");
+        const cctx = courtCanvas.getContext("2d");
+        let cw = 800;
+        let ch = 500;
+        let cdpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function resizeCanvas() {
+            const parent = courtCanvas.parentElement;
+            if (!parent) return;
+            cw = Math.max(300, parent.clientWidth);
+            ch = Math.max(220, parent.clientHeight);
+            cdpr = Math.min(window.devicePixelRatio || 1, 2);
+            courtCanvas.width = Math.floor(cw * cdpr);
+            courtCanvas.height = Math.floor(ch * cdpr);
+        }
+
+        function drawGlow(x, y, rx, ry, rgb, active, t) {
+            const alpha = active ? 0.54 + Math.sin(t * 6.5) * 0.14 : 0.14;
+            const g = cctx.createRadialGradient(x, y, 8, x, y, Math.max(rx, ry));
+            g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+            g.addColorStop(1, `rgba(${rgb}, 0)`);
+            cctx.save();
+            cctx.scale(1, ry / rx);
+            cctx.fillStyle = g;
+            cctx.beginPath();
+            cctx.arc(x, y * (rx / ry), rx, 0, Math.PI * 2);
+            cctx.fill();
+            cctx.restore();
+        }
+
+        function drawFigure(x, y, scale, robe, sash, label, isTalking, t) {
+            cctx.save();
+            cctx.translate(x, y);
+            cctx.scale(scale, scale);
+
+            if (isTalking) {
+                cctx.strokeStyle = "rgba(34, 211, 238, 0.88)";
+                cctx.lineWidth = 2.6;
+                cctx.beginPath();
+                cctx.arc(0, -11, 24 + Math.sin(t * 9.5) * 3.2, 0, Math.PI * 2);
+                cctx.stroke();
+            }
+
+            cctx.fillStyle = robe;
+            cctx.beginPath();
+            cctx.arc(0, 14, 18, Math.PI, 0);
+            cctx.lineTo(19, 28);
+            cctx.lineTo(-19, 28);
+            cctx.closePath();
+            cctx.fill();
+
+            if (sash) {
+                cctx.fillStyle = sash;
+                cctx.beginPath();
+                cctx.moveTo(-6, 3);
+                cctx.lineTo(6, 3);
+                cctx.lineTo(3, 24);
+                cctx.lineTo(-3, 24);
+                cctx.closePath();
+                cctx.fill();
+            }
+
+            const bob = isTalking ? Math.sin(t * 15) * 1.6 : 0;
+            cctx.fillStyle = "#fed7aa";
+            cctx.beginPath();
+            cctx.arc(0, -11 + bob, 11.5, 0, Math.PI * 2);
+            cctx.fill();
+            cctx.strokeStyle = "#9a3412";
+            cctx.lineWidth = 1.2;
+            cctx.stroke();
+
+            cctx.fillStyle = "#1e293b";
+            cctx.beginPath();
+            cctx.arc(0, -14 + bob, 11.2, Math.PI * 1.05, Math.PI * 1.95);
+            cctx.fill();
+
+            if (label) {
+                cctx.fillStyle = "#fef3c7";
+                cctx.font = "800 8px 'Inter', sans-serif";
+                cctx.textAlign = "center";
+                cctx.fillText(label, 0, 38);
+            }
+            cctx.restore();
+        }
+
+        function renderCourtScene(nowMs) {
+            const t = nowMs * 0.001;
+            if (state.gavelSwing > 0) state.gavelSwing = Math.max(0, state.gavelSwing - 0.048);
+            if (state.shake > 0) state.shake = Math.max(0, state.shake - 0.48);
+
+            cctx.save();
+            cctx.scale(cdpr, cdpr);
+
+            const baseW = 1200;
+            const baseH = 620;
+            const scale = Math.min(cw / baseW, ch / baseH);
+            const ox = (cw - baseW * scale) * 0.5;
+            const oy = (ch - baseH * scale) * 0.5;
+            const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
+            const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake * 2 : 0;
+
+            cctx.fillStyle = "#080d18";
+            cctx.fillRect(0, 0, cw, ch);
+
+            cctx.save();
+            cctx.translate(ox + sx, oy + sy);
+            cctx.scale(scale, scale);
+
+            const c = getActiveCase();
+            const stg = getCurrentStage();
+
+            // Dinding & lantai ruang sidang
+            const wallGrad = cctx.createLinearGradient(0, 0, 0, 415);
+            wallGrad.addColorStop(0, "#1e293b");
+            wallGrad.addColorStop(1, "#0f172a");
+            cctx.fillStyle = wallGrad;
+            cctx.fillRect(0, 0, baseW, 415);
+
+            const floorGrad = cctx.createLinearGradient(0, 415, 0, baseH);
+            floorGrad.addColorStop(0, "#cbd5e1");
+            floorGrad.addColorStop(1, "#64748b");
+            cctx.fillStyle = floorGrad;
+            cctx.fillRect(0, 415, baseW, 205);
+
+            cctx.strokeStyle = "#94a3b8";
+            cctx.lineWidth = 2;
+            [470, 535].forEach((ly) => {
+                cctx.beginPath();
+                cctx.moveTo(0, ly);
+                cctx.lineTo(baseW, ly);
+                cctx.stroke();
+            });
+
+            // Panel kayu hangat di belakang Majelis Hakim
+            const woodGrad = cctx.createLinearGradient(255, 18, 255, 205);
+            woodGrad.addColorStop(0, "#85451e");
+            woodGrad.addColorStop(1, "#4a220b");
+            cctx.fillStyle = woodGrad;
+            cctx.beginPath();
+            cctx.roundRect(255, 18, 690, 188, 14);
+            cctx.fill();
+            cctx.strokeStyle = "#f59e0b";
+            cctx.lineWidth = 2.5;
+            cctx.stroke();
+
+            // Garuda Pancasila
+            cctx.save();
+            cctx.translate(600, 62);
+            cctx.fillStyle = "rgba(251, 191, 36, 0.16)";
+            cctx.beginPath();
+            cctx.arc(0, 0, 34, 0, Math.PI * 2);
+            cctx.fill();
+
+            cctx.fillStyle = "#f59e0b";
+            cctx.strokeStyle = "#fef08a";
+            cctx.lineWidth = 1.6;
+            cctx.beginPath();
+            cctx.moveTo(0, -28);
+            cctx.lineTo(13, -14);
+            cctx.lineTo(32, -20);
+            cctx.lineTo(22, -2);
+            cctx.lineTo(30, 16);
+            cctx.lineTo(10, 11);
+            cctx.lineTo(0, 28);
+            cctx.lineTo(-10, 11);
+            cctx.lineTo(-30, 16);
+            cctx.lineTo(-22, -2);
+            cctx.lineTo(-32, -20);
+            cctx.lineTo(-13, -14);
+            cctx.closePath();
+            cctx.fill();
+            cctx.stroke();
+
+            cctx.fillStyle = "#dc2626";
+            cctx.fillRect(-10, -10, 20, 18);
+            cctx.strokeRect(-10, -10, 20, 18);
+
+            cctx.fillStyle = "#291507";
+            cctx.beginPath();
+            cctx.roundRect(-62, 31, 124, 14, 7);
+            cctx.fill();
+            cctx.fillStyle = "#fde68a";
+            cctx.font = "800 8px 'Inter', sans-serif";
+            cctx.textAlign = "center";
+            cctx.fillText("GARUDA PANCASILA", 0, 41);
+            cctx.restore();
+
+            // Papan Nama Pengadilan & Babak Aktif
+            cctx.fillStyle = "rgba(41, 20, 7, 0.78)";
+            cctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+            cctx.lineWidth = 1.2;
+            cctx.beginPath();
+            cctx.roundRect(310, 114, 580, 76, 10);
+            cctx.fill();
+            cctx.stroke();
+
+            cctx.fillStyle = "#fef3c7";
+            cctx.font = "800 16px 'Cinzel', serif";
+            cctx.textAlign = "center";
+            cctx.fillText(c.court, 600, 137);
+            cctx.fillStyle = "#fbbf24";
+            cctx.font = "800 12px 'Inter', sans-serif";
+            cctx.fillText(`${c.title.toUpperCase()} • ${stg.short.toUpperCase()}`, 600, 159);
+            cctx.fillStyle = "#fde68a";
+            cctx.font = "600 10px 'Inter', sans-serif";
+            cctx.fillText(c.law.toUpperCase(), 600, 178);
+
+            // Bendera Merah Putih & Pengadilan
+            cctx.fillStyle = "#e2e8f0";
+            cctx.fillRect(204, 40, 5, 185);
+            cctx.fillStyle = "#dc2626";
+            cctx.fillRect(209, 50, 42, 15);
+            cctx.fillStyle = "#ffffff";
+            cctx.fillRect(209, 65, 42, 15);
+
+            cctx.fillStyle = "#e2e8f0";
+            cctx.fillRect(955, 40, 5, 185);
+            cctx.fillStyle = "#15803d";
+            cctx.fillRect(960, 50, 42, 30);
+            cctx.strokeStyle = "#fbbf24";
+            cctx.lineWidth = 1.5;
+            cctx.strokeRect(960, 50, 42, 30);
+
+            // Layar Bukti Dinamis
+            cctx.save();
+            cctx.translate(1012, 32);
+            cctx.fillStyle = "#e2e8f0";
+            cctx.strokeStyle = "#475569";
+            cctx.lineWidth = 3;
+            cctx.beginPath();
+            cctx.roundRect(0, 0, 172, 134, 10);
+            cctx.fill();
+            cctx.stroke();
+
+            cctx.fillStyle = "#0f172a";
+            cctx.beginPath();
+            cctx.roundRect(7, 7, 158, 120, 6);
+            cctx.fill();
+
+            cctx.fillStyle = "#fbbf24";
+            cctx.font = "800 9px 'Inter', sans-serif";
+            cctx.textAlign = "center";
+            cctx.fillText("LAYAR BUKTI", 86, 22);
+            cctx.fillStyle = "#38bdf8";
+            cctx.font = "800 9.5px 'Inter', sans-serif";
+            cctx.fillText(`${c.evCode}: ${c.evTitle.slice(0, 17)}`, 86, 36);
+
+            const bars = c.evBars || [0.8, 0.5, 0.7, 0.4];
+            const bColors = ["#f59e0b", "#38bdf8", "#ef4444", "#10b981"];
+            bars.forEach((v, i) => {
+                const bx = 22 + i * 34;
+                const maxH = 54;
+                const bh = Math.max(8, v * maxH);
+                cctx.fillStyle = "rgba(51, 65, 85, 0.55)";
+                cctx.fillRect(bx, 108 - maxH, 22, maxH);
+                cctx.fillStyle = bColors[i % bColors.length];
+                cctx.fillRect(bx, 108 - bh, 22, bh);
+            });
+            cctx.restore();
+
+            // Sorotan pembicara aktif
+            drawGlow(600, 245, 250, 78, "251, 191, 36", state.spotlight === "judge", t);
+            drawGlow(235, 365, 145, 62, "248, 113, 113", state.spotlight === "prosecutor", t);
+            drawGlow(965, 365, 145, 62, "56, 189, 248", state.spotlight === "defense", t);
+            drawGlow(600, 380, 115, 52, "192, 132, 252", state.spotlight === "witness", t);
+
+            // Majelis Hakim & Panitera
+            drawFigure(435, 196, 1.0, "#1e293b", "#dc2626", "", false, t);
+            drawFigure(600, 186, 1.12, "#0f172a", "#dc2626", "", state.spotlight === "judge" && CourtVoices.speaking, t);
+            drawFigure(765, 196, 1.0, "#1e293b", "#dc2626", "", false, t);
+            drawFigure(862, 204, 0.88, "#1e293b", "#e2e8f0", "PANITERA", false, t);
+
+            // Palu Sidang dengan ayunan ketukan
+            cctx.save();
+            cctx.translate(646, 206);
+            cctx.rotate(Math.sin(state.gavelSwing * Math.PI) * -0.75);
+            cctx.fillStyle = "#fbbf24";
+            cctx.fillRect(-14, 6, 20, 4);
+            cctx.fillStyle = "#92400e";
+            cctx.strokeStyle = "#fef08a";
+            cctx.lineWidth = 1.2;
+            cctx.fillRect(-20, -2, 12, 9);
+            cctx.strokeRect(-20, -2, 12, 9);
+            cctx.restore();
+
+            // Meja Majelis Hakim
+            cctx.fillStyle = "#5c3214";
+            cctx.strokeStyle = "#f59e0b";
+            cctx.lineWidth = 2;
+            cctx.beginPath();
+            cctx.roundRect(355, 232, 490, 48, 8);
+            cctx.fill();
+            cctx.stroke();
+            cctx.fillStyle = "#059669";
+            cctx.fillRect(368, 238, 464, 16);
+            cctx.fillStyle = "#fef08a";
+            cctx.font = "900 11px 'Inter', sans-serif";
+            cctx.textAlign = "center";
+            cctx.fillText("MAJELIS HAKIM", 600, 270);
+
+            // Jaksa Penuntut Umum (Kiri)
+            drawFigure(190, 306, 1.0, "#1e293b", "#ef4444", "", state.spotlight === "prosecutor" && CourtVoices.speaking, t);
+            drawFigure(280, 306, 1.0, "#1e293b", "#ef4444", "", false, t);
+            cctx.fillStyle = "#5c3214";
+            cctx.strokeStyle = "#f87171";
+            cctx.lineWidth = 2;
+            cctx.beginPath();
+            cctx.roundRect(110, 334, 250, 46, 8);
+            cctx.fill();
+            cctx.stroke();
+            cctx.fillStyle = "#047857";
+            cctx.fillRect(120, 340, 230, 15);
+            cctx.fillStyle = "#fecaca";
+            cctx.font = "900 10.5px 'Inter', sans-serif";
+            cctx.fillText("JAKSA PENUNTUT UMUM", 235, 370);
+
+            // Saksi / Terdakwa (Tengah)
+            drawFigure(600, 318, 1.05, "#475569", null, "", state.spotlight === "witness" && CourtVoices.speaking, t);
+            cctx.strokeStyle = "#e2e8f0";
+            cctx.lineWidth = 3;
+            cctx.beginPath();
+            cctx.moveTo(632, 366);
+            cctx.lineTo(632, 326);
+            cctx.stroke();
+            cctx.fillStyle = "#cbd5e1";
+            cctx.beginPath();
+            cctx.arc(632, 324, 5.5, 0, Math.PI * 2);
+            cctx.fill();
+
+            cctx.fillStyle = "#5c3214";
+            cctx.strokeStyle = "#c084fc";
+            cctx.lineWidth = 2;
+            cctx.beginPath();
+            cctx.roundRect(548, 348, 104, 36, 8);
+            cctx.fill();
+            cctx.stroke();
+            cctx.fillStyle = "#f3e8ff";
+            cctx.font = "900 10px 'Inter', sans-serif";
+            cctx.fillText("SAKSI / TERDAKWA", 600, 371);
+
+            // Penasihat Hukum (Kanan)
+            drawFigure(920, 306, 1.0, "#1e293b", "#38bdf8", "", state.spotlight === "defense" && CourtVoices.speaking, t);
+            drawFigure(1010, 306, 1.0, "#1e293b", "#38bdf8", "", false, t);
+            cctx.fillStyle = "#5c3214";
+            cctx.strokeStyle = "#38bdf8";
+            cctx.lineWidth = 2;
+            cctx.beginPath();
+            cctx.roundRect(840, 334, 250, 46, 8);
+            cctx.fill();
+            cctx.stroke();
+            cctx.fillStyle = "#047857";
+            cctx.fillRect(850, 340, 230, 15);
+            cctx.fillStyle = "#bae6fd";
+            cctx.font = "900 10.5px 'Inter', sans-serif";
+            cctx.fillText("PENASIHAT HUKUM", 965, 370);
+
+            // Keamanan & Pengunjung
+            drawFigure(64, 314, 0.92, "#92400e", "#fbbf24", "KEAMANAN", false, t);
+            drawFigure(1136, 314, 0.92, "#92400e", "#fbbf24", "KEAMANAN", false, t);
+
+            cctx.fillStyle = "#78350f";
+            cctx.strokeStyle = "#fbbf24";
+            cctx.lineWidth = 1.5;
+            cctx.fillRect(35, 434, 505, 12);
+            cctx.strokeRect(35, 434, 505, 12);
+            cctx.fillRect(660, 434, 505, 12);
+            cctx.strokeRect(660, 434, 505, 12);
+
+            cctx.fillStyle = "#6b3e1e";
+            [
+                [85, 480, 440, 22],
+                [675, 480, 440, 22],
+                [85, 544, 440, 22],
+                [675, 544, 440, 22]
+            ].forEach(([bx, by, bw, bh]) => {
+                cctx.fillRect(bx, by, bw, bh);
+                cctx.strokeRect(bx, by, bw, bh);
+            });
+
+            cctx.fillStyle = "#0f172a";
+            cctx.strokeStyle = "#fbbf24";
+            cctx.lineWidth = 1.2;
+            cctx.beginPath();
+            cctx.roundRect(380, 576, 440, 22, 11);
+            cctx.fill();
+            cctx.stroke();
+            cctx.fillStyle = "#fef3c7";
+            cctx.font = "800 10px 'Inter', sans-serif";
+            cctx.fillText("PENGUNJUNG & PERS", 600, 591);
+
+            cctx.restore();
+            cctx.restore();
+
+            requestAnimationFrame(renderCourtScene);
+        }
+
+        // =========================================================
+        // 5. KARTU TINDAKAN BABAK (1-6), ALUR BABAK & MENANG/KALAH
+        // =========================================================
+        function getStageCards() {
+            const c = getActiveCase();
+            const stageNum = getCurrentStage().num;
+            const proDir = state.role === "prosecutor" ? 1 : -1;
+
+            const templatesByStage = {
+                1: [
+                    { title: "Buka Sidang Tertib", line: `Ketuk palu & tegaskan identitas perkara ${c.title}.`, pts: 130, f: 6 * proDir, cr: 6, ok: true, icon: "fa-gavel", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Verifikasi Pihak", line: `Pastikan kehadiran & kelengkapan kuasa ${c.party}.`, pts: 135, f: 7 * proDir, cr: 5, ok: true, icon: "fa-id-card", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Tetapkan Agenda", line: `Arahkan persidangan ke pembacaan dakwaan & bukti.`, pts: 140, f: 8 * proDir, cr: 5, ok: true, icon: "fa-list-check", color: "text-emerald-300 border-emerald-500/35" },
+                    { title: "Interupsi Prematur", line: `Membantah pokok perkara sebelum dakwaan dibacakan!`, pts: 50, f: -5 * proDir, cr: -14, ok: false, icon: "fa-triangle-exclamation", color: "text-rose-300 border-rose-500/35" }
+                ],
+                2: [
+                    { title: "Uraikan Dakwaan", line: `Paparkan inti klaim & dasar hukum ${c.law}.`, pts: 145, f: 9 * proDir, cr: 6, ok: true, icon: "fa-file-lines", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Tautkan Bukti Awal", line: `Hubungkan dalil dengan ${c.evCode} (${c.evTitle}).`, pts: 155, f: 10 * proDir, cr: 6, ok: true, icon: "fa-link", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Tekankan Dampak", line: `Jelaskan akibat nyata pada pihak & kepentingan umum.`, pts: 150, f: 9 * proDir, cr: 5, ok: true, icon: "fa-chart-line", color: "text-purple-300 border-purple-500/35" },
+                    { title: "Klaim Tanpa Rujukan", line: `Menyatakan tuduhan tanpa dasar pasal maupun fakta!`, pts: 55, f: -6 * proDir, cr: -14, ok: false, icon: "fa-fire", color: "text-rose-300 border-rose-500/35" }
+                ],
+                3: [
+                    { title: "Ajukan Eksepsi", line: `Uji ketepatan formal & konstruksi dalil pada ${c.party}.`, pts: 150, f: -10, cr: 6, ok: true, icon: "fa-shield-halved", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Bantahan Kontraktual", line: `Tunjukkan konteks dokumen & klausul pada ${c.law}.`, pts: 155, f: -11, cr: 6, ok: true, icon: "fa-scale-balanced", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Sorot Celah Fakta", line: `Soroti perbedaan uraian awal dengan kondisi lapangan.`, pts: 145, f: -9, cr: 5, ok: true, icon: "fa-magnifying-glass", color: "text-emerald-300 border-emerald-500/35" },
+                    { title: "Bantahan Kasar", line: `Menyerang pribadi tanpa argumentasi hukum!`, pts: 50, f: 7, cr: -15, ok: false, icon: "fa-fire", color: "text-rose-300 border-rose-500/35" }
+                ],
+                4: [
+                    { title: "Uji Saksi Utama", line: `Konfrontasi keterangan ${c.witness} secara runtut.`, pts: 160, f: 11 * proDir, cr: 7, ok: true, icon: "fa-user-check", color: "text-purple-300 border-purple-500/35" },
+                    { title: "Periksa Barang Bukti", line: `Uji keabsahan & relevansi ${c.evCode} (${c.evTitle}).`, pts: 165, f: 12 * proDir, cr: 7, ok: true, icon: "fa-folder-open", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Ajukan Keberatan", line: `Interupsi pertanyaan menggiring atau di luar bukti.`, pts: 150, f: 9 * proDir, cr: 5, ok: true, icon: "fa-hand", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Abaikan Bukti", line: `Mengabaikan fakta saksi dan dokumen di sidang!`, pts: 55, f: -7 * proDir, cr: -15, ok: false, icon: "fa-circle-xmark", color: "text-rose-300 border-rose-500/35" }
+                ],
+                5: [
+                    { title: "Simpulkan Fakta", line: `Rangkum kesesuaian saksi & ${c.evCode} secara tegas.`, pts: 165, f: 12 * proDir, cr: 7, ok: true, icon: "fa-check-double", color: "text-emerald-300 border-emerald-500/35" },
+                    { title: "Tuntutan / Pledoi", line: `Tegaskan permohonan akhir sesuai ${c.law}.`, pts: 170, f: 13 * proDir, cr: 8, ok: true, icon: "fa-scroll", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Tanggapi Replik/Duplik", line: `Patahkan poin penutup pihak lawan dengan ringkas.`, pts: 155, f: 10 * proDir, cr: 6, ok: true, icon: "fa-comments", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Kesimpulan Kabur", line: `Menyampaikan penutup bertele-tele tanpa inti bukti!`, pts: 60, f: -7 * proDir, cr: -14, ok: false, icon: "fa-fire", color: "text-rose-300 border-rose-500/35" }
+                ],
+                6: [
+                    { title: "Timbang Keyakinan", line: `Evaluasi bobot bukti & dalil secara objektif.`, pts: 170, f: 12 * proDir, cr: 8, ok: true, icon: "fa-balance-scale", color: "text-amber-300 border-amber-500/35" },
+                    { title: "Ketuk Palu Putusan", line: `Tegaskan amar putusan & pertimbangan hukum.`, pts: 180, f: 14 * proDir, cr: 9, ok: true, icon: "fa-gavel", color: "text-emerald-300 border-amber-500/35" },
+                    { title: "Tegas & Proporsional", line: `Pastikan putusan selaras dengan fakta persidangan.`, pts: 160, f: 10 * proDir, cr: 7, ok: true, icon: "fa-award", color: "text-cyan-300 border-cyan-500/35" },
+                    { title: "Putusan Ragu-Ragu", line: `Ketidakkonsistenan menurunkan kredibilitas sidang!`, pts: 50, f: -6 * proDir, cr: -16, ok: false, icon: "fa-skull", color: "text-rose-300 border-rose-500/35" }
+                ]
+            };
+
+            return templatesByStage[stageNum] || templatesByStage[1];
+        }
+
+        function renderStageCards() {
+            const stg = getCurrentStage();
+            document.getElementById("cardsHeaderTitle").innerHTML =
+                `<i class="fa-solid fa-bolt"></i> 4 Kartu Tindakan Babak ${stg.num}`;
+
+            const cards = getStageCards();
+            const wrap = document.getElementById("stageCardsBox");
+            wrap.innerHTML = cards.map((card, i) => `
+                <button
+                    type="button"
+                    data-card-idx="${i}"
+                    class="stage-card-btn w-full rounded-xl bg-slate-950/90 hover:bg-slate-800 border ${card.color} px-3 py-1.5 text-left transition cursor-pointer flex items-center justify-between gap-2"
+                >
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-black flex items-center gap-1.5">
+                            <i class="fa-solid ${card.icon}"></i>
+                            <span>${card.title}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 truncate">${card.line}</div>
+                    </div>
+                    <span class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 shrink-0">
+                        +${card.pts * state.combo}
+                    </span>
+                </button>
+            `).join("");
+
+            wrap.querySelectorAll(".stage-card-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.getAttribute("data-card-idx"));
+                    if (cards[idx]) applyStageMove(cards[idx]);
+                });
+            });
+        }
+
+        function applyStageMove(move) {
+            if (state.ended) return;
+
+            state.attempts += 1;
+            if (move.ok) {
+                state.accurateHits += 1;
+                state.combo = Math.min(5, state.combo + 1);
+            } else {
+                state.combo = 1;
+            }
+
+            const earned = move.pts * state.combo;
+            state.score += earned;
+            state.judgeFaith = clamp(state.judgeFaith + move.f, 0, 100);
+            state.credibility = clamp(state.credibility + move.cr, 0, 100);
+            state.focus = clamp(state.focus - 8, 0, 100);
+            if (state.focus <= 12) state.focus = clamp(state.focus + 24, 0, 100);
+
+            state.spotlight = state.role;
+            CourtFX.strike(move.ok);
+            triggerFlash();
+            triggerStamp(
+                move.ok ? `${move.title.toUpperCase()}!` : "KREDIBILITAS TURUN!",
+                `+${earned} PTS • KRED ${state.credibility}%`
+            );
+
+            state.turn += 1;
+            // Setiap 2 langkah/tindakan di babak yang sama atau klik Lanjut Babak bisa memajukan babak
+            const c = getActiveCase();
+            const lines = c.stageLines[getCurrentStage().num] || [];
+            state.lineIdx = (state.lineIdx + 1) % Math.max(1, lines.length);
+
+            if (state.stageIdx === TRIAL_STAGES.length - 1 && state.attempts >= 6) {
+                evaluateVerdict();
+                return;
+            }
+
+            evaluateVerdict();
+            if (!state.ended) syncUI(true);
+        }
+
+        function advanceStageOrVerdict() {
+            if (state.ended) return;
+            if (state.stageIdx < TRIAL_STAGES.length - 1) {
+                state.stageIdx += 1;
+                state.lineIdx = 0;
+                state.turn += 1;
+                if (state.stageIdx === 0 || state.stageIdx === TRIAL_STAGES.length - 1) {
+                    knockGavel(state.stageIdx === TRIAL_STAGES.length - 1 ? 3 : 1);
+                } else {
+                    knockGavel(1);
+                }
+                syncUI(true);
+                showToast(`MASUK ${getCurrentStage().short.toUpperCase()}`);
+            } else {
+                // Babak 6: Musyawarah & Putusan Majelis Hakim
+                knockGavel(3);
+                evaluateVerdict(true);
+            }
+        }
+
+        function evaluateVerdict(forceFinal = false) {
+            if (state.ended) return;
+
+            if (state.credibility <= 0) {
+                concludeMatch(false, true, "Kredibilitas peran mencapai 0% sehingga tereliminasi dari persidangan.");
+                return;
+            }
+            if (state.timeLeft <= 0) {
+                concludeMatch(false, false, "Waktu persidangan habis sebelum putusan akhir diselesaikan.");
+                return;
+            }
+
+            const earlyWin =
+                (state.role === "prosecutor" && state.judgeFaith >= 82) ||
+                (state.role === "defense" && state.judgeFaith <= 18);
+
+            if (earlyWin && state.stageIdx >= 2) {
+                concludeMatch(true, false, "Keyakinan Majelis Hakim telah mencapai ambang kemenangan atas dalil Anda.");
+                return;
+            }
+
+            if (forceFinal) {
+                let won = false;
+                if (state.role === "prosecutor") won = state.judgeFaith >= 58 && state.credibility >= 45;
+                else if (state.role === "defense") won = state.judgeFaith <= 42 && state.credibility >= 45;
+                else won = state.credibility >= 55 && state.accurateHits >= 3;
+
+                concludeMatch(
+                    won,
+                    false,
+                    won
+                        ? "Setelah 6 babak persidangan, Majelis Hakim mengabulkan posisi dan pembuktian Anda."
+                        : "Setelah 6 babak persidangan, Majelis Hakim menolak posisi Anda karena keyakinan belum cukup."
+                );
+            }
+        }
+
+        function concludeMatch(isWin, eliminated, reason) {
+            if (state.ended) return;
+            state.ended = true;
+            stopVoiceNote();
+            CourtVoices.stop();
+            knockGavel(isWin ? 3 : 2);
+            CourtFX.verdict(isWin);
+
+            const modal = document.getElementById("endScreenModal");
+            const badge = document.getElementById("endBadge");
+            const heading = document.getElementById("endHeading");
+            const reasonEl = document.getElementById("endReason");
+
+            if (isWin) {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+                badge.innerHTML = `<i class="fa-solid fa-trophy"></i> PUTUSAN MAJELIS HAKIM`;
+                heading.textContent = "MENANG";
+                heading.className = "font-display text-2xl sm:text-3xl font-black text-emerald-300 tracking-wide";
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-extrabold uppercase bg-rose-500/20 text-rose-300 border border-rose-400/40";
+                badge.innerHTML = `<i class="fa-solid fa-skull-crossbones"></i> ${eliminated ? "TERELIMINASI" : "KALAH"}`;
+                heading.textContent = eliminated ? "TERELIMINASI" : "KALAH";
+                heading.className = "font-display text-2xl sm:text-3xl font-black text-rose-400 tracking-wide";
+            }
+
+            reasonEl.textContent = reason;
+            const acc = state.attempts > 0 ? Math.round((state.accurateHits / state.attempts) * 100) : 0;
+            document.getElementById("endScoreVal").textContent = String(state.score);
+            document.getElementById("endAccuracyVal").textContent = `${acc}%`;
+            document.getElementById("endCredVal").textContent = `${state.credibility}%`;
+
+            modal.style.display = "flex";
+        }
+
+        // =========================================================
+        // 6. VOICE NOTE (Web Speech API id-ID + TIMER)
+        // =========================================================
+        function stopVoiceNote() {
+            state.recording = false;
+            clearInterval(state.recTimer);
+            state.recTimer = null;
+            if (state.recognition) {
+                try { state.recognition.stop(); } catch (_) {}
+                state.recognition = null;
+            }
+            document.getElementById("vnWaveBox").classList.add("hidden");
+            document.getElementById("vnWaveBox").classList.remove("flex");
+            document.getElementById("vnBtnLabel").textContent = "Voice Note";
+            document.getElementById("vnTimerTxt").textContent = "00:00";
+        }
+
+        function toggleVoiceNote() {
+            if (state.ended) return;
+
+            if (!state.recording) {
+                CourtVoices.stop();
+                state.recording = true;
+                state.recSec = 0;
+                state.voiceBuffer = "";
+
+                document.getElementById("vnBtnLabel").textContent = "Kirim VN";
+                document.getElementById("vnWaveBox").classList.remove("hidden");
+                document.getElementById("vnWaveBox").classList.add("flex");
+                document.getElementById("vnTimerTxt").textContent = "00:00";
+
+                state.recTimer = setInterval(() => {
+                    state.recSec += 1;
+                    document.getElementById("vnTimerTxt").textContent = fmtClock(state.recSec);
+                }, 1000);
+
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SR) {
+                    try {
+                        const rec = new SR();
+                        rec.lang = "id-ID";
+                        rec.interimResults = true;
+                        rec.continuous = true;
+                        rec.onresult = (ev) => {
+                            let out = "";
+                            for (let i = 0; i < ev.results.length; i++) {
+                                out += ev.results[i][0].transcript + " ";
+                            }
+                            state.voiceBuffer = out.trim();
+                        };
+                        rec.start();
+                        state.recognition = rec;
+                    } catch (_) {
+                        state.recognition = null;
+                    }
+                }
+            } else {
+                const dur = fmtClock(Math.max(1, state.recSec));
+                const spoken = state.voiceBuffer.trim();
+                stopVoiceNote();
+
+                const proDir = state.role === "prosecutor" ? 1 : -1;
+                applyStageMove({
+                    title: spoken ? `VN: "${spoken.slice(0, 24)}"` : `Voice Note (${dur})`,
+                    pts: 155,
+                    f: 10 * proDir,
+                    cr: 6,
+                    ok: true
+                });
+            }
+        }
+
+        // =========================================================
+        // 7. SINKRONISASI UI, BERKAS PERKARA & KASUS KILAT
+        // =========================================================
+        function renderStepper() {
+            const nav = document.getElementById("stageStepper");
+            nav.innerHTML = TRIAL_STAGES.map((stg, idx) => {
+                const isActive = idx === state.stageIdx;
+                const isDone = idx < state.stageIdx;
+                const cls = isActive
+                    ? "bg-gold-500 text-slate-950 border-gold-300 font-black"
+                    : isDone
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold"
+                        : "bg-slate-950 text-slate-400 border-slate-800 font-semibold";
+                return `
+                    <button type="button" data-stage-idx="${idx}" class="stage-step-btn px-2 py-1 rounded-lg border ${cls} text-[10px] font-mono whitespace-nowrap cursor-pointer transition shrink-0">
+                        ${stg.short}
+                    </button>
+                `;
+            }).join("");
+
+            nav.querySelectorAll(".stage-step-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    if (state.ended) return;
+                    const idx = Number(btn.getAttribute("data-stage-idx"));
+                    if (!Number.isNaN(idx)) {
+                        state.stageIdx = idx;
+                        state.lineIdx = 0;
+                        if (idx === TRIAL_STAGES.length - 1) knockGavel(3);
+                        syncUI(true);
+                    }
+                });
+            });
+        }
+
+        function syncDossier() {
+            const c = getActiveCase();
+            document.getElementById("dossierCaseTitle").textContent = c.title;
+            document.getElementById("dossierPartyLaw").textContent = `${c.party} • ${c.law}`;
+            document.getElementById("dossierChronology").textContent = c.chronology;
+            document.getElementById("dossierEvidence").textContent = c.evidenceSummary;
+        }
+
+        function syncUI(shouldSpeak = false) {
+            const c = getActiveCase();
+            const stg = getCurrentStage();
+            const lines = c.stageLines[stg.num] || ["Sidang berjalan."];
+            const lineText = lines[state.lineIdx % lines.length];
+
+            renderStepper();
+            syncDossier();
+
+            document.getElementById("stageHudTitle").textContent = stg.title;
+            document.getElementById("speakerHudTag").textContent = stg.badge;
+            document.getElementById("quoteBadge").textContent = stg.badge;
+            document.getElementById("activeQuoteBox").textContent = `"${lineText}"`;
+            document.getElementById("nextStageLabel").textContent =
+                state.stageIdx < TRIAL_STAGES.length - 1 ? "Lanjut Babak" : "Ketuk Palu Putusan";
+
+            state.spotlight = stg.speaker;
+
+            document.getElementById("judgeFaithBar").style.width = `${state.judgeFaith}%`;
+            document.getElementById("judgeFaithVal").textContent = `${Math.round(state.judgeFaith)}%`;
+            document.getElementById("credVal").textContent = `${Math.round(state.credibility)}%`;
+            document.getElementById("focusVal").textContent = `${Math.round(state.focus)}%`;
+            document.getElementById("turnClockHud").textContent = `G${state.turn} • ${fmtClock(state.timeLeft)} • ${state.score} PTS`;
+
+            const critical = state.credibility <= 28 || state.timeLeft <= 15;
+            document.getElementById("criticalVignette").classList.toggle("hidden", !critical);
+
+            renderStageCards();
+
+            if (shouldSpeak && !state.ended) {
+                CourtVoices.speak(lineText, stg.speaker, false);
+            }
+        }
+
+        function resetMatch() {
+            stopVoiceNote();
+            CourtVoices.stop();
+            state.stageIdx = 0;
+            state.lineIdx = 0;
+            state.turn = 1;
+            state.timeLeft = INITIAL_SECONDS;
+            state.judgeFaith = state.role === "defense" ? 58 : 46;
+            state.credibility = 80;
+            state.focus = 100;
+            state.score = 0;
+            state.combo = 1;
+            state.attempts = 0;
+            state.accurateHits = 0;
+            state.ended = false;
+
+            document.getElementById("endScreenModal").style.display = "none";
+            knockGavel(2);
+            syncUI(true);
+        }
+
+        function renderCaseSelector() {
+            const sel = document.getElementById("caseSelector");
+            sel.innerHTML = state.cases
+                .map((c) => `<option value="${c.id}" ${c.id === state.caseId ? "selected" : ""}>${c.title}</option>`)
+                .join("");
+        }
+
+        function toggleDossier() {
+            const drawer = document.getElementById("dossierDrawer");
+            const isOpen = drawer.style.display === "flex";
+            drawer.style.display = isOpen ? "none" : "flex";
+        }
+
+        function openQuickCaseModal() {
+            document.getElementById("quickCaseModal").style.display = "flex";
+        }
+
+        function closeQuickCaseModal() {
+            document.getElementById("quickCaseModal").style.display = "none";
+        }
+
+        function fillFlashCase() {
+            const idea = (document.getElementById("qcIdeaInput").value || "").trim();
+            const title = idea || "Sengketa Kontrak Proyek Infrastruktur";
+            document.getElementById("qcTitleInput").value = title;
+            if (!document.getElementById("qcPartyInput").value.trim()) {
+                document.getElementById("qcPartyInput").value = "PT Nusantara Karya";
+            }
+            if (!document.getElementById("qcLawInput").value.trim()) {
+                document.getElementById("qcLawInput").value = "Pasal 1243 KUHPerdata & Kontrak Kerja";
+            }
+            if (!document.getElementById("qcEvidenceInput").value.trim()) {
+                document.getElementById("qcEvidenceInput").value = "Berita Acara & Laporan Progres";
+            }
+            if (!document.getElementById("qcChronologyInput").value.trim()) {
+                document.getElementById("qcChronologyInput").value = `Para pihak berselisih terkait pelaksanaan kewajiban pada perkara ${title} sesuai jadwal kontrak.`;
+            }
+            showToast("FORM TERISI KILAT");
+        }
+
+        function bindEvents() {
+            window.addEventListener("resize", resizeCanvas);
+
+            // Tombol Peran
+            document.querySelectorAll(".role-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.role = btn.getAttribute("data-role");
+                    document.querySelectorAll(".role-btn").forEach((b) => {
+                        const active = b.getAttribute("data-role") === state.role;
+                        b.classList.toggle("border-gold-400", active);
+                        b.classList.toggle("border-2", active);
+                        b.classList.toggle("bg-slate-800", active);
+                        b.classList.toggle("border-slate-800", !active);
+                        b.classList.toggle("bg-slate-900", !active);
+                    });
+                    resetMatch();
+                    showToast(`PERAN: ${state.role.toUpperCase()}`);
+                });
+            });
+
+            // Selector Kasus & Reset
+            document.getElementById("caseSelector").addEventListener("change", (e) => {
+                state.caseId = e.target.value;
+                resetMatch();
+            });
+            document.getElementById("resetMatchBtn").addEventListener("click", resetMatch);
+
+            // Panel Berkas Perkara Bisa Buka-Tutup
+            document.getElementById("toggleDossierBtn").addEventListener("click", toggleDossier);
+            document.getElementById("closeDossierBtn").addEventListener("click", () => {
+                document.getElementById("dossierDrawer").style.display = "none";
+            });
+            document.getElementById("dossierCloseBottomBtn").addEventListener("click", () => {
+                document.getElementById("dossierDrawer").style.display = "none";
+            });
+
+            // Palu 1x / 2x / 3x
+            document.querySelectorAll(".gavel-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const n = Number(btn.getAttribute("data-gavel")) || 1;
+                    knockGavel(n);
+                    state.spotlight = "judge";
+                    showToast(`PALU ${n}x`);
+                });
+            });
+
+            // Keberatan & Lanjut Babak
+            document.getElementById("objectionActionBtn").addEventListener("click", () => {
+                knockGavel(1);
+                const proDir = state.role === "prosecutor" ? 1 : -1;
+                applyStageMove({
+                    title: "Keberatan Sidang",
+                    pts: 145,
+                    f: 9 * proDir,
+                    cr: 4,
+                    ok: true
+                });
+            });
+
+            document.getElementById("nextStageBtn").addEventListener("click", advanceStageOrVerdict);
+
+            document.getElementById("cycleDalilBtn").addEventListener("click", () => {
+                const c = getActiveCase();
+                const lines = c.stageLines[getCurrentStage().num] || [""];
+                state.lineIdx = (state.lineIdx + 1) % lines.length;
+                syncUI(true);
+            });
+
+            document.getElementById("speakCurrentBtn").addEventListener("click", () => {
+                const c = getActiveCase();
+                const stg = getCurrentStage();
+                const lines = c.stageLines[stg.num] || [""];
+                CourtVoices.speak(lines[state.lineIdx % lines.length], stg.speaker, true);
+            });
+
+            courtCanvas.addEventListener("click", () => {
+                const spots = ["judge", "prosecutor", "witness", "defense"];
+                state.spotlight = spots[(spots.indexOf(state.spotlight) + 1) % spots.length];
+                if (state.spotlight === "judge") knockGavel(1);
+            });
+
+            // Voice Note & Input Sanggahan
+            document.getElementById("voiceNoteBtn").addEventListener("click", toggleVoiceNote);
+
+            document.getElementById("quickNoteForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const inp = document.getElementById("quickNoteInput");
+                const txt = inp.value.trim();
+                if (!txt) return;
+                inp.value = "";
+                const proDir = state.role === "prosecutor" ? 1 : -1;
+                applyStageMove({
+                    title: txt.slice(0, 24),
+                    pts: 140,
+                    f: 8 * proDir,
+                    cr: 5,
+                    ok: true
+                });
+            });
+
+            // Kontrol Suara Multi-Persona & FX
+            document.getElementById("toggleVoiceBtn").addEventListener("click", () => {
+                CourtVoices.enabled = !CourtVoices.enabled;
+                const icon = document.getElementById("voiceIcon");
+                const lbl = document.getElementById("voiceLabel");
+                if (CourtVoices.enabled) {
+                    icon.className = "fa-solid fa-volume-high text-cyan-300";
+                    lbl.textContent = "ON";
+                    showToast("SUARA ON");
+                } else {
+                    CourtVoices.stop();
+                    icon.className = "fa-solid fa-volume-xmark text-slate-400";
+                    lbl.textContent = "OFF";
+                    showToast("SUARA OFF");
+                }
+            });
+
+            document.querySelectorAll(".test-persona-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    CourtVoices.test(btn.getAttribute("data-test-persona"));
+                });
+            });
+
+            document.getElementById("replayVoiceBtn").addEventListener("click", () => {
+                CourtVoices.replay();
+                showToast("ULANGI SUARA");
+            });
+
+            document.getElementById("stopVoiceBtn").addEventListener("click", () => {
+                CourtVoices.stop();
+                showToast("SUARA STOP");
+            });
+
+            document.getElementById("toggleFxBtn").addEventListener("click", () => {
+                CourtFX.muted = !CourtFX.muted;
+                if (CourtFX.muted) CourtVoices.stop();
+                document.getElementById("fxIcon").className = CourtFX.muted
+                    ? "fa-solid fa-bell-slash text-slate-500"
+                    : "fa-solid fa-bell text-amber-400";
+            });
+
+            // Modal Buat Kasus Kilat
+            document.getElementById("openQuickCaseBtn").addEventListener("click", openQuickCaseModal);
+            document.getElementById("closeQuickCaseBtn").addEventListener("click", closeQuickCaseModal);
+            document.getElementById("cancelQuickCaseBtn").addEventListener("click", closeQuickCaseModal);
+            document.getElementById("fillFlashBtn").addEventListener("click", fillFlashCase);
+
+            document.getElementById("saveQuickCaseBtn").addEventListener("click", () => {
+                const title = (document.getElementById("qcTitleInput").value || "").trim();
+                const party = (document.getElementById("qcPartyInput").value || "").trim() || "Pihak Terkait";
+                if (!title) return;
+                const law = (document.getElementById("qcLawInput").value || "").trim() || "Ketentuan Hukum Berlaku";
+                const evTitle = (document.getElementById("qcEvidenceInput").value || "").trim() || "Berkas Bukti";
+                const chronology = (document.getElementById("qcChronologyInput").value || "").trim() || `Kronologi perkara ${title} melibatkan ${party}.`;
+
+                const id = "qc-" + Date.now();
+                state.cases.unshift({
+                    id,
+                    title,
+                    court: "PENGADILAN NEGERI — RUANG SIDANG UTAMA",
+                    law,
+                    party,
+                    witness: "Saksi Fakta",
+                    evCode: "BUKTI K-1",
+                    evTitle,
+                    evBars: [0.85, 0.55, 0.75, 0.45],
+                    chronology,
+                    evidenceSummary: `Bukti K-1 (${evTitle}) dan keterangan Saksi Fakta terkait ${title}.`,
+                    stageLines: {
+                        1: [`Sidang perkara ${title} dibuka. Majelis Hakim memeriksa identitas ${party} dan pokok perkara.`],
+                        2: [`Penuntut menyampaikan pokok klaim atas perkara ${title} berdasarkan ${law}.`],
+                        3: [`Pihak pembela mengajukan bantahan awal dan menguji dasar dalil terhadap ${party}.`],
+                        4: [`Saksi Fakta dan pemeriksaan ${evTitle} diperiksa di hadapan Majelis Hakim.`],
+                        5: [`Kesimpulan akhir, tuntutan, dan pledoi disampaikan untuk perkara ${title}.`],
+                        6: [`Majelis Hakim bermusyawarah dan menetapkan putusan akhir perkara ${title}.`]
+                    }
+                });
+                state.caseId = id;
+                renderCaseSelector();
+                closeQuickCaseModal();
+                resetMatch();
+                showToast("KASUS KILAT AKTIF");
+            });
+
+            // Layar Akhir: Main Lagi & Ganti Peran & Kasus
+            document.getElementById("playAgainBtn").addEventListener("click", resetMatch);
+            document.getElementById("changeRoleCaseBtn").addEventListener("click", () => {
+                document.getElementById("endScreenModal").style.display = "none";
+                document.getElementById("dossierDrawer").style.display = "none";
+                openQuickCaseModal();
+            });
+
+            // Timer pertandingan per detik
+            setInterval(() => {
+                if (state.ended) return;
+                state.timeLeft = Math.max(0, state.timeLeft - 1);
+                document.getElementById("turnClockHud").textContent =
+                    `G${state.turn} • ${fmtClock(state.timeLeft)} • ${state.score} PTS`;
+                evaluateVerdict();
+            }, 1000);
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            resizeCanvas();
+            renderCaseSelector();
+            bindEvents();
+            syncUI(false);
+            requestAnimationFrame(renderCourtScene);
+        });
+    </script>
+</body>
+</html>
